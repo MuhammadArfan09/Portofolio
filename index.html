@@ -441,7 +441,7 @@ footer a:hover{color:var(--accent);}
         <div class="card-stage" id="cardStage">
           <div class="post-card back">
             <div class="head"><div class="dot"></div><span>@arfan.dev</span></div>
-            <div class="photo"><img src="img/arfanhobi.jpeg" alt="Foto Arfan" onerror="this.parentElement.innerHTML='<i class=&quot;fa-solid fa-user&quot;></i>'"></i></div>
+            <div class="photo"><img src="img/arfanhobi.jpeg" alt="Foto Arfan" onerror="this.parentElement.innerHTML='<i class=&quot;fa-solid fa-user&quot;></i>'"></div>
             <div class="foot">
               <span><i class="fa-regular fa-heart me-1"></i>128</span>
               <span><i class="fa-regular fa-comment me-1"></i>24</span>
@@ -618,7 +618,7 @@ footer a:hover{color:var(--accent);}
       <div class="col-lg-8" data-aos="fade-up" data-aos-delay="100">
         <div class="skill-item" style="padding:2rem;">
           <h5 class="mb-4" style="font-family:'Space Grotesk',sans-serif; font-weight:700;">Kirim Pesan</h5>
-          <form action="prosesinput.php" method="POST">
+          <form id="formku" name="formku" action="#" method="POST">
             <div class="row g-3">
               <div class="col-md-6">
                 <label class="form-label">Nama</label>
@@ -637,7 +637,10 @@ footer a:hover{color:var(--accent);}
                 <textarea name="pesan" class="form-control" rows="5" placeholder="Tulis pesan kamu di sini..." required></textarea>
               </div>
               <div class="col-12">
-                <button type="submit" class="btn-accent">Kirim Pesan</button>
+                <button type="submit" id="btnSubmit" class="btn-accent d-inline-flex align-items-center gap-2">
+                  <span id="btnText">Kirim Pesan</span>
+                  <span id="btnSpinner" class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                </button>
               </div>
             </div>
           </form>
@@ -646,6 +649,16 @@ footer a:hover{color:var(--accent);}
     </div>
   </div>
 </section>
+
+<!-- toast notifikasi hasil kirim pesan -->
+<div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index:1080;">
+  <div id="toastNotif" class="toast align-items-center text-white border-0" role="alert" aria-live="assertive" aria-atomic="true">
+    <div class="d-flex">
+      <div id="toastBody" class="toast-body">Pesan berhasil terkirim!</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+    </div>
+  </div>
+</div>
 
 <!-- FOOTER -->
 <footer class="text-center">
@@ -751,6 +764,47 @@ footer a:hover{color:var(--accent);}
       animate();
     });
   });
+</script>
+<script>
+	const scriptURL = 'https://script.google.com/macros/s/AKfycbzsB9K1_N-Q-xb97u9ENuzMlBJ8h6WqOrRLXMbVxGzfUsJFvDaC6yBs2voeqhSPhckTlg/exec'
+	const form = document.forms['formku']
+	const btnSubmit = document.getElementById('btnSubmit')
+	const btnText = document.getElementById('btnText')
+	const btnSpinner = document.getElementById('btnSpinner')
+	const toastEl = document.getElementById('toastNotif')
+	const toastBody = document.getElementById('toastBody')
+	const toast = new bootstrap.Toast(toastEl, { delay: 3000 })
+
+	function showToast(message, isSuccess) {
+		toastBody.textContent = message
+		toastEl.classList.remove('bg-success', 'bg-danger')
+		toastEl.classList.add(isSuccess ? 'bg-success' : 'bg-danger')
+		toast.show()
+	}
+
+	function setLoading(isLoading) {
+		btnSubmit.disabled = isLoading
+		btnText.textContent = isLoading ? 'Mengirim...' : 'Kirim Pesan'
+		btnSpinner.classList.toggle('d-none', !isLoading)
+	}
+
+	form.addEventListener('submit', e => {
+		e.preventDefault()
+		setLoading(true)
+		fetch(scriptURL, { method: 'POST', mode: 'no-cors', body: new FormData(form) })
+			.then(() => {
+				console.log('Terkirim!')
+				showToast('Pesan berhasil terkirim!', true)
+				form.reset()
+			})
+			.catch(error => {
+				console.error('Error!', error.message)
+				showToast('Gagal mengirim pesan, coba lagi.', false)
+			})
+			.finally(() => {
+				setLoading(false)
+			})
+	})
 </script>
 </body>
 </html>
